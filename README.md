@@ -32,7 +32,7 @@ The REST API documentation can be found on [docs.straddle.com](https://docs.stra
 Add the gem to your application's `Gemfile`:
 
 ```ruby
-gem "straddle", "~> 0.1.0" # x-release-please-version
+gem "straddle", "~> 1.1.1" # x-release-please-version
 ```
 
 Or install it directly:
