@@ -46,7 +46,8 @@ module Straddle
         )
       end
 
-      # Returns the organization with the specified ID.
+      # Returns the organization with the specified `organization_id`. Includes the
+      # organization's name, `external_id`, metadata, and timestamps.
       #
       # @overload retrieve(organization_id, correlation_id: nil, request_id: nil, request_options: {})
       #
@@ -109,11 +110,10 @@ module Straddle
           method: :get,
           path: "v1/organizations",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id"
+          ),
           model: Straddle::OrganizationList,
           options: options
         )

@@ -439,5 +439,7 @@ module Straddle
 
   class UserEventV1WebhookEvent = Straddle::Models::UserEventV1WebhookEvent
 
+  class WebhookParsedParams = Straddle::Models::WebhookParsedParams
+
   class WebhookUnwrapParams = Straddle::Models::WebhookUnwrapParams
 end

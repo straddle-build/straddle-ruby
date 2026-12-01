@@ -92,7 +92,8 @@ module Straddle
       )
       end
 
-      # Cancels a paykey so it cannot be used for new payments.
+      # Cancels a paykey by `id` so it cannot be used for new payments. Accepts an
+      # optional cancellation `reason` and returns the updated paykey.
       sig do
         params(
           id: String,

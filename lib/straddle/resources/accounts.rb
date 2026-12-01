@@ -52,7 +52,8 @@ module Straddle
         )
       end
 
-      # Returns the account with the specified ID.
+      # Returns the account with the specified `account_id`. Includes the account's
+      # status, business profile, capabilities, settings, and access level.
       #
       # @overload retrieve(account_id, correlation_id: nil, request_id: nil, request_options: {})
       #
@@ -163,11 +164,10 @@ module Straddle
           method: :get,
           path: "v1/accounts",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id"
+          ),
           model: Straddle::AccountList,
           options: options
         )
@@ -246,12 +246,11 @@ module Straddle
           method: :post,
           path: ["v1/accounts/%1$s/simulate", account_id],
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              idempotency_key: "idempotency-key",
-              request_id: "request-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            idempotency_key: "idempotency-key",
+            request_id: "request-id"
+          ),
           model: Straddle::AccountResponse,
           options: options
         )

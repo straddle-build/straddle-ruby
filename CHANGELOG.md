@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.1.0](https://github.com/straddle-build/straddle-ruby/compare/v1.0.4...v1.1.0) (2026-12-01)
+
+
+### Features
+
+* **api:** add types-classes `(top-level):WebhookParsedParams` ([d37998b](https://github.com/straddle-build/straddle-ruby/commit/d37998b82801525fea56f3c478ba41b19ac5b1e3))
+
+
+### Bug Fixes
+
+* **Client:** [EG-1003] send a valid User-Agent ([f49a1cf](https://github.com/straddle-build/straddle-ruby/commit/f49a1cf57846c7305b22b821667356de6e1d3450))
+* **Client:** [EG-1003] send a valid User-Agent ([9c3d427](https://github.com/straddle-build/straddle-ruby/commit/9c3d427524917bfce8e05d4c58f32c9468f74d23))
+
+
+### Chores
+
+* temporarily align conflicting files for Scalar 0.47.0 / API 1.0.6 regeneration ([4c4f3bc](https://github.com/straddle-build/straddle-ruby/commit/4c4f3bc705e0e6dc67afc89693f923d4f73480f0))
+
+
+### Documentation
+
+* refresh Ruby SDK quickstart and examples ([#4](https://github.com/straddle-build/straddle-ruby/issues/4)) ([ea6875a](https://github.com/straddle-build/straddle-ruby/commit/ea6875a7413774b108ad2d092d740b95a8e142d8))
+* restore Ruby README quickstart after 1.0.6 sync ([5e6629b](https://github.com/straddle-build/straddle-ruby/commit/5e6629bbd99e8bb5523c4ac737a15742c0949bdf))
+
 ## [1.0.4](https://github.com/straddle-build/straddle-ruby/compare/v1.0.0...v1.0.4) (2026-09-13)
 
 

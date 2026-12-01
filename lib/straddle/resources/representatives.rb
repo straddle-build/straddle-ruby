@@ -62,7 +62,9 @@ module Straddle
         )
       end
 
-      # Returns the representative with the specified ID.
+      # Returns the representative with the specified `representative_id`. Includes
+      # personal details, verification status, and ownership or control relationship
+      # flags.
       #
       # @overload retrieve(representative_id, correlation_id: nil, request_id: nil, request_options: {})
       #
@@ -194,11 +196,10 @@ module Straddle
           method: :get,
           path: "v1/representatives",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id"
+          ),
           model: Straddle::RepresentativeList,
           options: options
         )

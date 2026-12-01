@@ -29,12 +29,11 @@ module Straddle
           @client.request(
             method: :get,
             path: ["v1/paykeys/%1$s/review", id],
-            headers:
-              parsed.transform_keys(
-                correlation_id: "correlation-id",
-                request_id: "request-id",
-                straddle_account_id: "straddle-account-id"
-              ),
+            headers: parsed.transform_keys(
+              correlation_id: "correlation-id",
+              request_id: "request-id",
+              straddle_account_id: "straddle-account-id"
+            ),
             model: Straddle::Paykeys::PaykeyReviewResponse,
             options: options
           )

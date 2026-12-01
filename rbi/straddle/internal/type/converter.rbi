@@ -65,22 +65,11 @@ module Straddle
               spec:
                 T.any(
                   {
-                    const:
-                      T.nilable(
-                        T.any(NilClass, T::Boolean, Integer, Float, Symbol)
-                      ),
+                    const: T.nilable(T.any(NilClass, T::Boolean, Integer, Float, Symbol)),
                     enum:
-                      T.nilable(
-                        T.proc.returns(
-                          Straddle::Internal::Type::Converter::Input
-                        )
-                      ),
+                      T.nilable(T.proc.returns(Straddle::Internal::Type::Converter::Input)),
                     union:
-                      T.nilable(
-                        T.proc.returns(
-                          Straddle::Internal::Type::Converter::Input
-                        )
-                      )
+                      T.nilable(T.proc.returns(Straddle::Internal::Type::Converter::Input))
                   },
                   T.proc.returns(Straddle::Internal::Type::Converter::Input),
                   Straddle::Internal::Type::Converter::Input
@@ -96,22 +85,11 @@ module Straddle
               type_info:
                 T.any(
                   {
-                    const:
-                      T.nilable(
-                        T.any(NilClass, T::Boolean, Integer, Float, Symbol)
-                      ),
+                    const: T.nilable(T.any(NilClass, T::Boolean, Integer, Float, Symbol)),
                     enum:
-                      T.nilable(
-                        T.proc.returns(
-                          Straddle::Internal::Type::Converter::Input
-                        )
-                      ),
+                      T.nilable(T.proc.returns(Straddle::Internal::Type::Converter::Input)),
                     union:
-                      T.nilable(
-                        T.proc.returns(
-                          Straddle::Internal::Type::Converter::Input
-                        )
-                      )
+                      T.nilable(T.proc.returns(Straddle::Internal::Type::Converter::Input))
                   },
                   T.proc.returns(Straddle::Internal::Type::Converter::Input),
                   Straddle::Internal::Type::Converter::Input
@@ -119,22 +97,11 @@ module Straddle
               spec:
                 T.any(
                   {
-                    const:
-                      T.nilable(
-                        T.any(NilClass, T::Boolean, Integer, Float, Symbol)
-                      ),
+                    const: T.nilable(T.any(NilClass, T::Boolean, Integer, Float, Symbol)),
                     enum:
-                      T.nilable(
-                        T.proc.returns(
-                          Straddle::Internal::Type::Converter::Input
-                        )
-                      ),
+                      T.nilable(T.proc.returns(Straddle::Internal::Type::Converter::Input)),
                     union:
-                      T.nilable(
-                        T.proc.returns(
-                          Straddle::Internal::Type::Converter::Input
-                        )
-                      )
+                      T.nilable(T.proc.returns(Straddle::Internal::Type::Converter::Input))
                   },
                   T.proc.returns(Straddle::Internal::Type::Converter::Input),
                   Straddle::Internal::Type::Converter::Input

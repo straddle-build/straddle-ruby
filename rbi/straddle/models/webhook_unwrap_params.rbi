@@ -23,5 +23,7 @@ module Straddle
       def to_hash
       end
     end
+
+    WebhookParsedParams = WebhookUnwrapParams
   end
 end

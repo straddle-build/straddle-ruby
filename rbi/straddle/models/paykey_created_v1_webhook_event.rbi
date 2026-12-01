@@ -302,7 +302,9 @@ module Straddle
           sig { returns(Straddle::PaykeyBalanceRefreshStatus::TaggedSymbol) }
           attr_accessor :status
 
-          # Most recently retrieved account balance in dollars.
+          # Most recently retrieved account balance in dollars. Unlike REST paykey
+          # responses, which report `account_balance` in cents, this webhook field uses
+          # dollars.
           sig { returns(T.nilable(Float)) }
           attr_accessor :account_balance
 
@@ -319,7 +321,9 @@ module Straddle
           end
           def self.new(
             status:,
-            # Most recently retrieved account balance in dollars.
+            # Most recently retrieved account balance in dollars. Unlike REST paykey
+            # responses, which report `account_balance` in cents, this webhook field uses
+            # dollars.
             account_balance: nil,
             # Timestamp of the most recent account balance update.
             updated_at: nil

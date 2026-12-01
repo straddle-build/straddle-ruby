@@ -58,7 +58,8 @@ module Straddle
       )
       end
 
-      # Returns a payout by its unique identifier.
+      # Returns a payout by its unique `id`. Includes payment amount, status history,
+      # customer and paykey details, funding IDs, and trace IDs.
       sig do
         params(
           id: String,
@@ -187,7 +188,8 @@ module Straddle
       )
       end
 
-      # Return a payout with its sensitive fields unmasked.
+      # Returns a payout by `id` with sensitive fields unmasked, including the full
+      # `paykey` value. Includes payment status history, funding IDs, and trace IDs.
       sig do
         params(
           id: String,
