@@ -29,7 +29,9 @@ module Straddle
       )
       end
 
-      # Returns a paginated list of funding events that match the specified filters.
+      # Returns a paginated list of funding event summaries matching the specified
+      # filters. Supports filtering by direction, event type, status, trace ID, and
+      # creation dates.
       sig do
         params(
           created_from: T.nilable(Date),
@@ -96,7 +98,8 @@ module Straddle
       )
       end
 
-      # Returns a paginated list of payments included in the funding event.
+      # Returns a paginated list of payments included in the specified funding event
+      # `id`. Includes each payment's type, status, amounts, and trace IDs.
       sig do
         params(
           id: String,

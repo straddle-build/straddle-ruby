@@ -58,7 +58,9 @@ module Straddle
       )
       end
 
-      # Returns the representative with the specified ID.
+      # Returns the representative with the specified `representative_id`. Includes
+      # personal details, verification status, and ownership or control relationship
+      # flags.
       sig do
         params(
           representative_id: String,

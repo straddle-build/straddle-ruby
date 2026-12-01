@@ -46,7 +46,8 @@ module Straddle
       )
       end
 
-      # Returns the account with the specified ID.
+      # Returns the account with the specified `account_id`. Includes the account's
+      # status, business profile, capabilities, settings, and access level.
       sig do
         params(
           account_id: String,

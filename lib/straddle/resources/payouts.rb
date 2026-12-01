@@ -61,7 +61,8 @@ module Straddle
         )
       end
 
-      # Returns a payout by its unique identifier.
+      # Returns a payout by its unique `id`. Includes payment amount, status history,
+      # customer and paykey details, funding IDs, and trace IDs.
       #
       # @overload retrieve(id, correlation_id: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -83,12 +84,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/payouts/%1$s", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::PayoutResponse,
           options: options
         )
@@ -229,7 +229,8 @@ module Straddle
         )
       end
 
-      # Return a payout with its sensitive fields unmasked.
+      # Returns a payout by `id` with sensitive fields unmasked, including the full
+      # `paykey` value. Includes payment status history, funding IDs, and trace IDs.
       #
       # @overload list_unmasked(id, correlation_id: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -251,12 +252,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/payouts/%1$s/unmask", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::UnmaskedPayoutResponse,
           options: options
         )
@@ -389,7 +389,10 @@ module Straddle
         @client.request(
           method: :post,
           path: ["v1/payouts/%1$s/authorization", id],
-          headers: parsed.slice(*header_params.keys).transform_keys(header_params),
+          headers: {
+            "content-type" => "multipart/form-data",
+            **parsed.slice(*header_params.keys).transform_keys(header_params)
+          },
           body: parsed.except(*header_params.keys),
           model: Straddle::PayoutResponse,
           options: options

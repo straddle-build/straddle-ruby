@@ -106,8 +106,8 @@ module Straddle
         # @!attribute daily_amount
         #   Daily charge amount limit in cents.
         #
-        #   @return [Float]
-        required :daily_amount, Float
+        #   @return [Integer]
+        required :daily_amount, Integer
 
         # @!attribute enable
         #   Whether to enable or disable charges for the account.
@@ -118,14 +118,14 @@ module Straddle
         # @!attribute max_amount
         #   Maximum amount in cents for one charge.
         #
-        #   @return [Float]
-        required :max_amount, Float
+        #   @return [Integer]
+        required :max_amount, Integer
 
         # @!attribute monthly_amount
         #   Monthly charge amount limit in cents.
         #
-        #   @return [Float]
-        required :monthly_amount, Float
+        #   @return [Integer]
+        required :monthly_amount, Integer
 
         # @!attribute monthly_count
         #   Maximum number of charges per calendar month.
@@ -136,13 +136,13 @@ module Straddle
         # @!method initialize(daily_amount:, enable:, max_amount:, monthly_amount:, monthly_count:)
         #   Requested charge capability and limits.
         #
-        #   @param daily_amount [Float] Daily charge amount limit in cents.
+        #   @param daily_amount [Integer] Daily charge amount limit in cents.
         #
         #   @param enable [Boolean] Whether to enable or disable charges for the account.
         #
-        #   @param max_amount [Float] Maximum amount in cents for one charge.
+        #   @param max_amount [Integer] Maximum amount in cents for one charge.
         #
-        #   @param monthly_amount [Float] Monthly charge amount limit in cents.
+        #   @param monthly_amount [Integer] Monthly charge amount limit in cents.
         #
         #   @param monthly_count [Integer] Maximum number of charges per calendar month.
       end
@@ -177,8 +177,8 @@ module Straddle
         # @!attribute daily_amount
         #   Daily payout amount limit in cents.
         #
-        #   @return [Float]
-        required :daily_amount, Float
+        #   @return [Integer]
+        required :daily_amount, Integer
 
         # @!attribute enable
         #   Whether to enable or disable payouts for the account.
@@ -189,14 +189,14 @@ module Straddle
         # @!attribute max_amount
         #   Maximum amount in cents for one payout.
         #
-        #   @return [Float]
-        required :max_amount, Float
+        #   @return [Integer]
+        required :max_amount, Integer
 
         # @!attribute monthly_amount
         #   Monthly payout amount limit in cents.
         #
-        #   @return [Float]
-        required :monthly_amount, Float
+        #   @return [Integer]
+        required :monthly_amount, Integer
 
         # @!attribute monthly_count
         #   Maximum number of payouts per calendar month.
@@ -207,13 +207,13 @@ module Straddle
         # @!method initialize(daily_amount:, enable:, max_amount:, monthly_amount:, monthly_count:)
         #   Requested payout capability and limits.
         #
-        #   @param daily_amount [Float] Daily payout amount limit in cents.
+        #   @param daily_amount [Integer] Daily payout amount limit in cents.
         #
         #   @param enable [Boolean] Whether to enable or disable payouts for the account.
         #
-        #   @param max_amount [Float] Maximum amount in cents for one payout.
+        #   @param max_amount [Integer] Maximum amount in cents for one payout.
         #
-        #   @param monthly_amount [Float] Monthly payout amount limit in cents.
+        #   @param monthly_amount [Integer] Monthly payout amount limit in cents.
         #
         #   @param monthly_count [Integer] Maximum number of payouts per calendar month.
       end

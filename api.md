@@ -106,7 +106,7 @@ Accounts represent businesses that use Straddle through a platform.
 
 ### Get an account
 
-Returns the account with the specified ID.
+Returns the account with the specified `account_id`. Includes the account's status, business profile, capabilities, settings, and access level.
 
 | Direction | Type |
 | --- | --- |
@@ -129,7 +129,7 @@ Updates an account's business profile, metadata, and external ID, then returns t
 | Response | [`AccountResponse`](././lib/straddle/models/account_response.rb) |
 
 ```ruby
-response = client.accounts.update("7c9e6679-7425-40de-944b-e07fc1f90ae7", { business_profile: StringIO.new("smoke-test"), external_id: "", metadata: {  } })
+response = client.accounts.update("7c9e6679-7425-40de-944b-e07fc1f90ae7", { business_profile: { "name" => "", "website" => "https://example.com" }, external_id: "", metadata: {  } })
 
 puts response.inspect
 ```
@@ -144,7 +144,7 @@ Creates a business account in the specified organization and returns the account
 | Response | [`AccountResponse`](././lib/straddle/models/account_response.rb) |
 
 ```ruby
-response = client.accounts.create({ access_level: "standard", account_type: "business", business_profile: StringIO.new("smoke-test"), organization_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7", external_id: "", metadata: {  } })
+response = client.accounts.create({ access_level: "standard", account_type: "business", business_profile: { "name" => "", "website" => "https://example.com" }, organization_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7", external_id: "", metadata: {  } })
 
 puts response.inspect
 ```
@@ -358,7 +358,7 @@ puts response.inspect
 
 ### Get an organization
 
-Returns the organization with the specified ID.
+Returns the organization with the specified `organization_id`. Includes the organization's name, `external_id`, metadata, and timestamps.
 
 | Direction | Type |
 | --- | --- |
@@ -422,7 +422,7 @@ puts response.inspect
 
 ### Get a representative
 
-Returns the representative with the specified ID.
+Returns the representative with the specified `representative_id`. Includes personal details, verification status, and ownership or control relationship flags.
 
 | Direction | Type |
 | --- | --- |
@@ -456,7 +456,7 @@ Bridge connects customer bank accounts and creates paykeys from supported provid
 
 ### Create a paykey from bank account details
 
-Creates a paykey from a routing number, account number, and account type.
+Creates a paykey directly from a customer's `routing_number`, `account_number`, and `account_type`. Returns the new paykey with its status and bank details.
 
 | Direction | Type |
 | --- | --- |
@@ -471,7 +471,7 @@ puts response.inspect
 
 ### Create a paykey from a Plaid token
 
-Creates a paykey from a Plaid processor token.
+Creates a paykey from a customer's `plaid_token`. Returns the created paykey with its status, institution name, and bank details.
 
 | Direction | Type |
 | --- | --- |
@@ -486,7 +486,7 @@ puts response.inspect
 
 ### Create a Bridge widget session token
 
-Creates a session token for the Bridge widget.
+Creates a `bridge_token` for a customer to initialize the Bridge widget. Use this token to connect bank accounts and create paykeys.
 
 | Direction | Type |
 | --- | --- |
@@ -501,7 +501,7 @@ puts response.inspect
 
 ### Create a paykey from a Quiltt token
 
-Creates a paykey from a Quiltt processor token.
+Creates a paykey from a customer's `quiltt_token`. Returns the created paykey with its unmasked `paykey` value, status, and bank details.
 
 | Direction | Type |
 | --- | --- |
@@ -520,7 +520,7 @@ Customers are individuals or businesses that send or receive payments through yo
 
 ### Get a customer
 
-Returns a customer by `id`.
+Returns a customer by its unique `id`. Includes the customer's profile, verification status, compliance profile, and metadata.
 
 | Direction | Type |
 | --- | --- |
@@ -535,7 +535,7 @@ puts response.inspect
 
 ### Update a customer
 
-Updates an existing customer's profile, status, and metadata.
+Updates an existing customer's profile, status, compliance profile, and metadata. Returns the updated customer record.
 
 | Direction | Type |
 | --- | --- |
@@ -543,7 +543,7 @@ Updates an existing customer's profile, status, and metadata.
 | Response | [`CustomerResponse`](././lib/straddle/models/customer_response.rb) |
 
 ```ruby
-response = client.customers.update("7c9e6679-7425-40de-944b-e07fc1f90ae7", { device: { "ip_address" => "192.168.1.1" }, email: "user@example.com", name: "", phone: "", status: "verified", address: { "address1" => "123 Main St", "city" => "Anytown", "state" => "CA", "zip" => "12345" }, compliance_profile: StringIO.new("smoke-test"), external_id: "", metadata: {  } })
+response = client.customers.update("7c9e6679-7425-40de-944b-e07fc1f90ae7", { device: { "ip_address" => "192.168.1.1" }, email: "user@example.com", name: "", phone: "", status: "verified", address: { "address1" => "123 Main St", "city" => "Anytown", "state" => "CA", "zip" => "12345" }, compliance_profile: { "ssn" => "123-45-6789", "dob" => "1969-04-20" }, external_id: "", metadata: {  } })
 
 puts response.inspect
 ```
@@ -580,7 +580,7 @@ puts response.inspect
 
 ### Create a customer
 
-Creates a customer and starts identity, fraud, and risk assessments.
+Creates a customer record and starts identity, fraud, and risk assessments. Returns the created customer with its status, profile details, compliance profile, and configuration.
 
 | Direction | Type |
 | --- | --- |
@@ -588,7 +588,7 @@ Creates a customer and starts identity, fraud, and risk assessments.
 | Response | [`CustomerResponse`](././lib/straddle/models/customer_response.rb) |
 
 ```ruby
-response = client.customers.create({ device: { "ip_address" => "192.168.1.1" }, email: "ron.swanson@pawnee.com", name: "Ron Swanson", phone: "+12128675309", type: "individual", address: { "address1" => "123 Main St", "city" => "Anytown", "state" => "CA", "zip" => "12345" }, compliance_profile: StringIO.new("smoke-test"), config: {  }, external_id: "customer_123", metadata: {  } })
+response = client.customers.create({ device: { "ip_address" => "192.168.1.1" }, email: "ron.swanson@pawnee.com", name: "Ron Swanson", phone: "+12128675309", type: "individual", address: { "address1" => "123 Main St", "city" => "Anytown", "state" => "CA", "zip" => "12345" }, compliance_profile: { "ssn" => "123-45-6789", "dob" => "1969-04-20" }, config: {  }, external_id: "customer_123", metadata: {  } })
 
 puts response.inspect
 ```
@@ -723,7 +723,7 @@ puts response.inspect
 
 ### Cancel a paykey
 
-Cancels a paykey so it cannot be used for new payments.
+Cancels a paykey by `id` so it cannot be used for new payments. Accepts an optional cancellation `reason` and returns the updated paykey.
 
 | Direction | Type |
 | --- | --- |
@@ -821,7 +821,7 @@ Charges debit a customer's bank account through a paykey.
 
 ### Get a charge
 
-Returns a charge by its unique identifier.
+Returns a charge by its unique `id`. Includes payment amount, status history, customer and paykey details, funding IDs, and trace IDs.
 
 | Direction | Type |
 | --- | --- |
@@ -911,7 +911,7 @@ puts response.inspect
 
 ### Get an unmasked charge
 
-Return a charge with its sensitive fields unmasked.
+Returns a charge by `id` with sensitive fields unmasked, including the full `paykey` value. Includes payment status history, funding IDs, and trace IDs.
 
 | Direction | Type |
 | --- | --- |
@@ -975,7 +975,7 @@ Funding events group charge and payout activity into transfers between Straddle 
 
 ### List funding events
 
-Returns a paginated list of funding events that match the specified filters.
+Returns a paginated list of funding event summaries matching the specified filters. Supports filtering by direction, event type, status, trace ID, and creation dates.
 
 | Direction | Type |
 | --- | --- |
@@ -983,7 +983,7 @@ Returns a paginated list of funding events that match the specified filters.
 | Response | [`FundingEventSummaryList`](././lib/straddle/models/funding_event_summary_list.rb) |
 
 ```ruby
-response = client.funding_events.list({ page_number: 1, page_size: 100, sort_order: "asc" })
+response = client.funding_events.list({ page_number: 1, page_size: 100, sort_by: "id", sort_order: "asc" })
 
 puts response.inspect
 ```
@@ -1020,7 +1020,7 @@ puts response.inspect
 
 ### List funding event payments
 
-Returns a paginated list of payments included in the funding event.
+Returns a paginated list of payments included in the specified funding event `id`. Includes each payment's type, status, amounts, and trace IDs.
 
 | Direction | Type |
 | --- | --- |
@@ -1039,7 +1039,7 @@ Payments provide a combined view of charges and payouts.
 
 ### List payments
 
-Returns a paged list of charges and payouts that match the filters.
+Returns a paginated list of charges and payouts matching the specified filters. Supports filtering by payment type, status, customer, paykey, amount range, and dates.
 
 | Direction | Type |
 | --- | --- |
@@ -1058,7 +1058,7 @@ Payouts send money to a customer's bank account through a paykey.
 
 ### Get a payout
 
-Returns a payout by its unique identifier.
+Returns a payout by its unique `id`. Includes payment amount, status history, customer and paykey details, funding IDs, and trace IDs.
 
 | Direction | Type |
 | --- | --- |
@@ -1148,7 +1148,7 @@ puts response.inspect
 
 ### Get an unmasked payout
 
-Return a payout with its sensitive fields unmasked.
+Returns a payout by `id` with sensitive fields unmasked, including the full `paykey` value. Includes payment status history, funding IDs, and trace IDs.
 
 | Direction | Type |
 | --- | --- |

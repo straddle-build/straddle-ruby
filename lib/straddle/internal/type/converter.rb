@@ -42,7 +42,9 @@ module Straddle
           in Array
             value.map { Straddle::Internal::Type::Unknown.dump(_1, state: state) }
           in Hash
-            value.transform_values { Straddle::Internal::Type::Unknown.dump(_1, state: state) }
+            value.transform_values do
+              Straddle::Internal::Type::Unknown.dump(_1, state: state)
+            end
           in Straddle::Internal::Type::BaseModel
             value.class.dump(value, state: state)
           in StringIO
@@ -53,6 +55,8 @@ module Straddle
           in Straddle::FilePart
             state[:can_retry] = false if value.content.is_a?(IO)
             value
+          in Time
+            value.iso8601
           else
             value
           end
@@ -188,7 +192,11 @@ module Straddle
           #   @option state [Integer] :branched
           #
           # @return [Object]
-          def coerce(target, value, state: Straddle::Internal::Type::Converter.new_coerce_state)
+          def coerce(
+            target,
+            value,
+            state: Straddle::Internal::Type::Converter.new_coerce_state
+          )
             # rubocop:disable Metrics/BlockNesting
             exactness = state.fetch(:exactness)
 
@@ -309,7 +317,9 @@ module Straddle
         end
 
         define_sorbet_constant!(:Input) do
-          T.type_alias { T.any(Straddle::Internal::Type::Converter, T::Class[T.anything]) }
+          T.type_alias do
+            T.any(Straddle::Internal::Type::Converter, T::Class[T.anything])
+          end
         end
         define_sorbet_constant!(:CoerceState) do
           T.type_alias do

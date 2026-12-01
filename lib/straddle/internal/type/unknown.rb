@@ -28,7 +28,9 @@ module Straddle
         # @param other [Object]
         #
         # @return [Boolean]
-        def self.==(other) = other.is_a?(Class) && other <= Straddle::Internal::Type::Unknown
+        def self.==(other)
+          other.is_a?(Class) && other <= Straddle::Internal::Type::Unknown
+        end
 
         class << self
           # @api private

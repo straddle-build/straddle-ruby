@@ -13,7 +13,9 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::CustomerCreateParams} for more details.
       #
-      # Creates a customer and starts identity, fraud, and risk assessments.
+      # Creates a customer record and starts identity, fraud, and risk assessments.
+      # Returns the created customer with its status, profile details, compliance
+      # profile, and configuration.
       #
       # @overload create(device:, email:, name:, phone:, type:, address: nil, compliance_profile: nil, config: nil, external_id: nil, metadata: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -68,7 +70,8 @@ module Straddle
         )
       end
 
-      # Returns a customer by `id`.
+      # Returns a customer by its unique `id`. Includes the customer's profile,
+      # verification status, compliance profile, and metadata.
       #
       # @overload retrieve(id, correlation_id: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -90,12 +93,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/customers/%1$s", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::CustomerResponse,
           options: options
         )
@@ -104,7 +106,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::CustomerUpdateParams} for more details.
       #
-      # Updates an existing customer's profile, status, and metadata.
+      # Updates an existing customer's profile, status, compliance profile, and
+      # metadata. Returns the updated customer record.
       #
       # @overload update(id, device:, email:, name:, phone:, status:, address: nil, compliance_profile: nil, external_id: nil, metadata: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -223,12 +226,11 @@ module Straddle
           method: :get,
           path: "v1/customers",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::CustomerSummaryList,
           options: options
         )
@@ -259,13 +261,12 @@ module Straddle
         @client.request(
           method: :delete,
           path: ["v1/customers/%1$s", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              idempotency_key: "idempotency-key",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            idempotency_key: "idempotency-key",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::CustomerResponse,
           options: options
         )
@@ -295,12 +296,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/customers/%1$s/unmasked", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::UnmaskedCustomerResponse,
           options: options
         )
@@ -331,13 +331,12 @@ module Straddle
         @client.request(
           method: :put,
           path: ["v1/customers/%1$s/refresh_review", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              idempotency_key: "idempotency-key",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            idempotency_key: "idempotency-key",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::CustomerResponse,
           options: options
         )

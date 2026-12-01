@@ -28,12 +28,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/funding_events/%1$s", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::FundingEventResponse,
           options: options
         )
@@ -42,7 +41,9 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::FundingEventListParams} for more details.
       #
-      # Returns a paginated list of funding events that match the specified filters.
+      # Returns a paginated list of funding event summaries matching the specified
+      # filters. Supports filtering by direction, event type, status, trace ID, and
+      # creation dates.
       #
       # @overload list(created_from: nil, created_to: nil, direction: nil, event_type: nil, page_number: nil, page_size: nil, search_text: nil, sort_by: nil, sort_order: nil, status: nil, status_reason: nil, status_source: nil, trace_id: nil, trace_number: nil, correlation_id: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -108,12 +109,11 @@ module Straddle
           method: :get,
           path: "v1/funding_events",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::FundingEventSummaryList,
           options: options
         )
@@ -122,7 +122,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::FundingEventListPaymentsParams} for more details.
       #
-      # Returns a paginated list of payments included in the funding event.
+      # Returns a paginated list of payments included in the specified funding event
+      # `id`. Includes each payment's type, status, amounts, and trace IDs.
       #
       # @overload list_payments(id, default_page_size: nil, default_sort: nil, default_sort_order: nil, include_metadata: nil, page_number: nil, page_size: nil, sort_by: nil, sort_order: nil, correlation_id: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -172,12 +173,11 @@ module Straddle
           method: :get,
           path: ["v1/funding_event_payments/%1$s", id],
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::FundingEventPaymentList,
           options: options
         )

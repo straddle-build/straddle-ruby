@@ -96,11 +96,10 @@ module Straddle
           method: :get,
           path: ["v1/accounts/%1$s/capability_requests", account_id],
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id"
+          ),
           model: Straddle::CapabilityRequestList,
           options: options
         )

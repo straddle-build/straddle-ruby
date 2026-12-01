@@ -62,7 +62,8 @@ module Straddle
       )
       end
 
-      # Returns a charge by its unique identifier.
+      # Returns a charge by its unique `id`. Includes payment amount, status history,
+      # customer and paykey details, funding IDs, and trace IDs.
       sig do
         params(
           id: String,
@@ -191,7 +192,8 @@ module Straddle
       )
       end
 
-      # Return a charge with its sensitive fields unmasked.
+      # Returns a charge by `id` with sensitive fields unmasked, including the full
+      # `paykey` value. Includes payment status history, funding IDs, and trace IDs.
       sig do
         params(
           id: String,

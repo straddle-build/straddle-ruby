@@ -10,7 +10,9 @@ module Straddle
       sig { returns(Straddle::Resources::Customers::Review) }
       attr_reader :review
 
-      # Creates a customer and starts identity, fraud, and risk assessments.
+      # Creates a customer record and starts identity, fraud, and risk assessments.
+      # Returns the created customer with its status, profile details, compliance
+      # profile, and configuration.
       sig do
         params(
           device: Straddle::CustomerDevice::OrHash,
@@ -74,7 +76,8 @@ module Straddle
       )
       end
 
-      # Returns a customer by `id`.
+      # Returns a customer by its unique `id`. Includes the customer's profile,
+      # verification status, compliance profile, and metadata.
       sig do
         params(
           id: String,
@@ -97,7 +100,8 @@ module Straddle
       )
       end
 
-      # Updates an existing customer's profile, status, and metadata.
+      # Updates an existing customer's profile, status, compliance profile, and
+      # metadata. Returns the updated customer record.
       sig do
         params(
           id: String,

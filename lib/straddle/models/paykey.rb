@@ -27,7 +27,8 @@ module Straddle
       required :label, String
 
       # @!attribute paykey
-      #   Masked paykey value.
+      #   Paykey value. Paykey create responses return the full value for creating
+      #   payments. Store it securely. Other responses return it masked.
       #
       #   @return [String]
       required :paykey, String
@@ -113,7 +114,7 @@ module Straddle
       #
       #   @param label [String] Human-readable label for the paykey.
       #
-      #   @param paykey [String] Masked paykey value.
+      #   @param paykey [String] Paykey value. Paykey create responses return the full value for creating payment
       #
       #   @param source [Symbol, Straddle::Models::PaykeySource]
       #

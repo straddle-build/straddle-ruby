@@ -12,6 +12,8 @@ module Straddle
 
     attr_reader webhook_secret: String?
 
+    attr_reader explicit_webhook_secret: String?
+
     attr_reader accounts: Straddle::Resources::Accounts
 
     attr_reader capability_requests: Straddle::Resources::CapabilityRequests
@@ -41,6 +43,8 @@ module Straddle
     attr_reader webhooks: Straddle::Resources::Webhooks
 
     private def auth_headers: -> ::Hash[String, String]
+
+    private def auth_header_keys: -> ::Array[String]
 
     def initialize: (
       ?bearer: String?,
