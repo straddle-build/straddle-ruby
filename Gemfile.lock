@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    straddle (0.1.0)
+    straddle (1.1.0)
 
 GEM
   remote: https://rubygems.org/
