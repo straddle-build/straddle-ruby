@@ -1,8 +1,8 @@
-# Straddle API
+# Straddle Ruby SDK
 
 This library provides convenient access to the Straddle API from Ruby.
 
-The full API of this library can be found in [api.md](./api.md).
+The REST API documentation can be found on [docs.straddle.com](https://docs.straddle.com). The full API of this library can be found in [api.md](./api.md).
 
 <br />
 
@@ -11,6 +11,7 @@ The full API of this library can be found in [api.md](./api.md).
 - [Installation](#installation)
 - [Usage](#usage)
 - [API Reference](./api.md)
+- [Environments and account scoping](#environments-and-account-scoping)
 - [Authentication](#authentication)
 - [File uploads](#file-uploads)
 - [Enums](#enums)
@@ -22,6 +23,7 @@ The full API of this library can be found in [api.md](./api.md).
 - [Undocumented requests](#undocumented-requests)
 - [Helpers](#helpers)
 - [Requirements](#requirements)
+- [Straddle documentation and support](#straddle-documentation-and-support)
 
 <br />
 
@@ -50,14 +52,24 @@ client = Straddle::Client.new(
   bearer: ENV["BEARER"], # defaults to the BEARER env var
 )
 
-response = client.accounts.retrieve("7c9e6679-7425-40de-944b-e07fc1f90ae7")
+page = client.customers.list({ page_number: 1, page_size: 10 })
 
-puts response.inspect
+puts page.inspect
 ```
 
 The examples in the following sections assume a `client` configured as shown above.
 
 See the [API reference](./api.md) for every available operation.
+
+<br />
+
+## Environments and account scoping
+
+Create an API key in the [Straddle Dashboard](https://dashboard.straddle.com) and match it to the selected environment. Sandbox uses `https://sandbox.straddle.com` (the default) and Production uses `https://production.straddle.com`. You can also override the base URL with `STRADDLE_BASE_URL`. See [environments](https://docs.straddle.com/api-reference/environments) and [API authentication](https://docs.straddle.com/api-reference/authentication).
+
+For SaaS platform keys, pass the `Straddle-Account-Id` parameter to select the embedded account you are acting on. Direct accounts and marketplaces omit `Straddle-Account-Id` on customer, paykey, and Bridge calls and supply it only on seller-scoped operations such as charges and payouts. See [platform account scoping](https://docs.straddle.com/guides/embed/api-headers).
+
+For write operations, pass an `Idempotency-Key` (10 to 40 printable ASCII characters) and reuse the same key when retrying a request. Never reuse an idempotency key after a `400` response. See [idempotency](https://docs.straddle.com/api-reference/idempotency).
 
 <br />
 
@@ -99,9 +111,9 @@ Non-success responses throw generated API errors. Error objects expose status, h
 
 ```ruby
 begin
-  response = client.accounts.retrieve("7c9e6679-7425-40de-944b-e07fc1f90ae7")
+  page = client.customers.list({ page_number: 1, page_size: 10 })
 
-  puts response.inspect
+  puts page.inspect
 rescue Straddle::Errors::APIError => error
   puts "#{error.status}: #{error.message}"
   puts error.request_id if error.request_id
@@ -205,5 +217,14 @@ The request goes through the client’s authentication, retries and timeouts lik
 ## Requirements
 
 - Ruby >= 3.2
+
+<br />
+
+## Straddle documentation and support
+
+- [API method reference](./api.md) for every generated method, parameter, and type.
+- [Straddle guides](https://docs.straddle.com) for payment flows, sandbox testing, and API concepts.
+- [API errors](https://docs.straddle.com/api-reference/errors) for status codes and recovery guidance.
+- [Straddle Dashboard](https://dashboard.straddle.com) for API keys, webhooks, and sandbox testing.
 
 Powered by Scalar.

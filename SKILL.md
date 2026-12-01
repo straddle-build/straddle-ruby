@@ -44,9 +44,9 @@ client = Straddle::Client.new(
   bearer: ENV["BEARER"], # defaults to the BEARER env var
 )
 
-response = client.accounts.retrieve("7c9e6679-7425-40de-944b-e07fc1f90ae7")
+page = client.customers.list({ page_number: 1, page_size: 10 })
 
-puts response.inspect
+puts page.inspect
 ```
 
 Method names, parameter shapes, and response types are generated from the API description — do not guess them. Look up the exact call signature in [api.md](./api.md) before writing a call.
@@ -57,9 +57,9 @@ Non-success responses throw generated API errors. Error objects expose status, h
 
 ```ruby
 begin
-  response = client.accounts.retrieve("7c9e6679-7425-40de-944b-e07fc1f90ae7")
+  page = client.customers.list({ page_number: 1, page_size: 10 })
 
-  puts response.inspect
+  puts page.inspect
 rescue Straddle::Errors::APIError => error
   puts "#{error.status}: #{error.message}"
   puts error.request_id if error.request_id
