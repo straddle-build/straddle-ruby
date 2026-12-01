@@ -168,7 +168,9 @@ module Straddle
           required :status, enum: -> { Straddle::PaykeyBalanceRefreshStatus }
 
           # @!attribute account_balance
-          #   Most recently retrieved account balance in dollars.
+          #   Most recently retrieved account balance in dollars. Unlike REST paykey
+          #   responses, which report `account_balance` in cents, this webhook field uses
+          #   dollars.
           #
           #   @return [Float, nil]
           optional :account_balance, Float, nil?: true
@@ -180,9 +182,12 @@ module Straddle
           optional :updated_at, Time, nil?: true
 
           # @!method initialize(status:, account_balance: nil, updated_at: nil)
+          #   Some parameter documentations has been truncated, see
+          #   {Straddle::Models::PaykeyCreatedV1WebhookEvent::Data::Balance} for more details.
+          #
           #   @param status [Symbol, Straddle::Models::PaykeyBalanceRefreshStatus]
           #
-          #   @param account_balance [Float, nil] Most recently retrieved account balance in dollars.
+          #   @param account_balance [Float, nil] Most recently retrieved account balance in dollars. Unlike REST paykey responses
           #
           #   @param updated_at [Time, nil] Timestamp of the most recent account balance update.
         end

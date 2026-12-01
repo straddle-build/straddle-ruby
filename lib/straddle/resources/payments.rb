@@ -7,7 +7,9 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::PaymentListParams} for more details.
       #
-      # Returns a paged list of charges and payouts that match the filters.
+      # Returns a paginated list of charges and payouts matching the specified filters.
+      # Supports filtering by payment type, status, customer, paykey, amount range, and
+      # dates.
       #
       # @overload list(customer_id: nil, default_page_size: nil, default_sort: nil, default_sort_order: nil, external_id: nil, funding_id: nil, has_refund: nil, has_resubmit: nil, include_metadata: nil, is_refund: nil, is_resubmit: nil, max_amount: nil, max_created_at: nil, max_effective_at: nil, max_payment_date: nil, max_updated_at: nil, min_amount: nil, min_created_at: nil, min_effective_at: nil, min_payment_date: nil, min_updated_at: nil, page_number: nil, page_size: nil, paykey: nil, paykey_id: nil, payment_id: nil, payment_status: nil, payment_type: nil, search_text: nil, sort_by: nil, sort_order: nil, status_reason: nil, status_source: nil, correlation_id: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -130,12 +132,11 @@ module Straddle
           method: :get,
           path: "v1/payments",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::PaymentSummaryList,
           options: options
         )

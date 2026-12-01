@@ -4,7 +4,9 @@ module Straddle
   module Resources
     # Payments provide a combined view of charges and payouts.
     class Payments
-      # Returns a paged list of charges and payouts that match the filters.
+      # Returns a paginated list of charges and payouts matching the specified filters.
+      # Supports filtering by payment type, status, customer, paykey, amount range, and
+      # dates.
       sig do
         params(
           customer_id: String,

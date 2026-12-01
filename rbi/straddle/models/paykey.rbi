@@ -24,7 +24,8 @@ module Straddle
       sig { returns(String) }
       attr_accessor :label
 
-      # Masked paykey value.
+      # Paykey value. Paykey create responses return the full value for creating
+      # payments. Store it securely. Other responses return it masked.
       sig { returns(String) }
       attr_accessor :paykey
 
@@ -113,7 +114,8 @@ module Straddle
         created_at:,
         # Human-readable label for the paykey.
         label:,
-        # Masked paykey value.
+        # Paykey value. Paykey create responses return the full value for creating
+        # payments. Store it securely. Other responses return it masked.
         paykey:,
         source:,
         status:,

@@ -18,12 +18,23 @@ module Straddle
           def inherited(child)
             super
             child.known_fields.replace(known_fields.dup)
+            child.dropped_keys.replace(dropped_keys.dup)
           end
 
           # @api private
           #
           # @return [Hash{Symbol=>Hash{Symbol=>Object}}]
           def known_fields = @known_fields ||= {}
+
+          # @api private
+          #
+          # Keys `.#dump` leaves out of a request even though no field declares them: the
+          # `readOnly` members of the model an input shape stands in for, under their wire and
+          # Ruby names, so a decoded value passed back into a request does not send them. Any
+          # other undeclared key is still sent as given.
+          #
+          # @return [Hash{Symbol=>true}]
+          def dropped_keys = @dropped_keys ||= {}
 
           # @api private
           #
@@ -56,7 +67,12 @@ module Straddle
             type_fn, info =
               case type_info
               in Proc | Straddle::Internal::Type::Converter | Class
-                [Straddle::Internal::Type::Converter.type_info({**spec, union: type_info}), spec]
+                [
+                  Straddle::Internal::Type::Converter.type_info(
+                    {**spec, union: type_info}
+                  ),
+                  spec
+                ]
               in Hash
                 [Straddle::Internal::Type::Converter.type_info(type_info), type_info]
               end
@@ -65,9 +81,18 @@ module Straddle
             api_name = info.fetch(:api_name, name_sym)
             nilable = info.fetch(:nil?, false)
             const =
-              required && !nilable ? info.fetch(:const, Straddle::Internal::OMIT) : Straddle::Internal::OMIT
+              (
+                if required && !nilable
+                  info.fetch(:const, Straddle::Internal::OMIT)
+                else
+                  Straddle::Internal::OMIT
+                end
+              )
 
             [name_sym, setter].each { undef_method(_1) } if known_fields.key?(name_sym)
+            # A declared field always wins over a key a parent dropped: `dump` looks fields up by Ruby
+            # name, so the wire spelling would otherwise still hit the inherited entry.
+            [name_sym, api_name].each { dropped_keys.delete(_1) }
 
             known_fields[name_sym] = {
               mode: @mode,
@@ -81,8 +106,10 @@ module Straddle
 
             define_method(setter) do |value|
               target = type_fn.call
-              state = Straddle::Internal::Type::Converter.new_coerce_state(translate_names: false)
-              coerced = Straddle::Internal::Type::Converter.coerce(target, value, state: state)
+              state =
+                Straddle::Internal::Type::Converter.new_coerce_state(translate_names: false)
+              coerced =
+                Straddle::Internal::Type::Converter.coerce(target, value, state: state)
               status = @coerced.store(name_sym, state.fetch(:error) || true)
               stored =
                 case [target, status]
@@ -94,8 +121,7 @@ module Straddle
               @data.store(name_sym, stored)
             end
 
-            # rubocop:disable Style/CaseEquality
-            # rubocop:disable Metrics/BlockLength
+            # rubocop:disable-next Style/CaseEquality, Metrics/BlockLength
             define_method(name_sym) do
               target = type_fn.call
 
@@ -112,8 +138,14 @@ module Straddle
                 )
               else
                 Kernel.then do
-                  value = @data.fetch(name_sym) { const == Straddle::Internal::OMIT ? nil : const }
-                  state = Straddle::Internal::Type::Converter.new_coerce_state(translate_names: false)
+                  value =
+                    @data.fetch(name_sym) do
+                      const == Straddle::Internal::OMIT ? nil : const
+                    end
+                  state =
+                    Straddle::Internal::Type::Converter.new_coerce_state(
+                      translate_names: false
+                    )
                   if (nilable || !required) && value.nil?
                     nil
                   else
@@ -130,8 +162,6 @@ module Straddle
                 end
               end
             end
-            # rubocop:enable Metrics/BlockLength
-            # rubocop:enable Style/CaseEquality
           end
 
           # @api private
@@ -197,13 +227,23 @@ module Straddle
             @mode = nil
           end
 
+          # @api private
+          #
+          # Declares keys `.#dump` drops without declaring an attribute for them.
+          #
+          # @param names [Array<Symbol>]
+          private def drop_on_dump(*names)
+            names.each { dropped_keys.store(_1, true) }
+          end
+
           # @api public
           #
           # @param other [Object]
           #
           # @return [Boolean]
           def ==(other)
-            other.is_a?(Class) && other <= Straddle::Internal::Type::BaseModel && other.fields == fields
+            other.is_a?(Class) && other <= Straddle::Internal::Type::BaseModel &&
+              other.fields == fields
           end
 
           # @api public
@@ -262,7 +302,7 @@ module Straddle
             data = instance.to_h
             status = instance.instance_variable_get(:@coerced)
 
-            # rubocop:disable Metrics/BlockLength
+            # rubocop:disable-next Metrics/BlockLength
             fields.each do |name, field|
               mode, required, target = field.fetch_values(:mode, :required, :type)
               api_name, nilable, const = field.fetch_values(:api_name, :nilable, :const)
@@ -286,7 +326,8 @@ module Straddle
                   exactness[nilable ? :yes : :maybe] += 1
                   nil
                 else
-                  coerced = Straddle::Internal::Type::Converter.coerce(target, item, state: state)
+                  coerced =
+                    Straddle::Internal::Type::Converter.coerce(target, item, state: state)
                   case target
                   in Straddle::Internal::Type::Converter | Symbol
                     coerced
@@ -298,7 +339,6 @@ module Straddle
               status.store(name, state.fetch(:error) || true)
               data.store(name, converted)
             end
-            # rubocop:enable Metrics/BlockLength
 
             keys.each { data.store(_1, val.fetch(_1)) }
             instance
@@ -324,6 +364,8 @@ module Straddle
               name = key.is_a?(String) ? key.to_sym : key
               case (field = known_fields[name])
               in nil
+                next if dropped_keys.key?(name)
+
                 acc.store(name, super(val, state: state))
               else
                 api_name, mode, type_fn = field.fetch_values(:api_name, :mode, :type_fn)
@@ -332,14 +374,19 @@ module Straddle
                   next
                 else
                   target = type_fn.call
-                  acc.store(api_name, Straddle::Internal::Type::Converter.dump(target, val, state: state))
+                  acc.store(
+                    api_name,
+                    Straddle::Internal::Type::Converter.dump(target, val, state: state)
+                  )
                 end
               end
             end
 
             known_fields.each_value do |field|
               api_name, mode, const = field.fetch_values(:api_name, :mode, :const)
-              next if mode == :coerce || acc.key?(api_name) || const == Straddle::Internal::OMIT
+              if mode == :coerce || acc.key?(api_name) || const == Straddle::Internal::OMIT
+                next
+              end
               acc.store(api_name, const)
             end
 
@@ -450,14 +497,18 @@ module Straddle
         # @param a [Object]
         #
         # @return [String]
-        def to_json(*a) = Straddle::Internal::Type::Converter.dump(self.class, self).to_json(*a)
+        def to_json(*a)
+          Straddle::Internal::Type::Converter.dump(self.class, self).to_json(*a)
+        end
 
         # @api public
         #
         # @param a [Object]
         #
         # @return [String]
-        def to_yaml(*a) = Straddle::Internal::Type::Converter.dump(self.class, self).to_yaml(*a)
+        def to_yaml(*a)
+          Straddle::Internal::Type::Converter.dump(self.class, self).to_yaml(*a)
+        end
 
         # Create a new instance of a model.
         #

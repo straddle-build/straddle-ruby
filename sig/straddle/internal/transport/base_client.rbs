@@ -20,6 +20,7 @@ module Straddle
             page: Class?,
             stream: Class?,
             model: Straddle::Internal::Type::Converter::input?,
+            security: ::Array[::Array[String]]?,
             options: Straddle::request_opts?
           }
         type request_input =
@@ -34,6 +35,8 @@ module Straddle
 
         MAX_REDIRECTS: 20
 
+        MAX_RETRY_AFTER: 60
+
         PLATFORM_HEADERS: ::Hash[String, String]
 
         def self.validate!: (
@@ -45,10 +48,19 @@ module Straddle
           headers: ::Hash[String, String]
         ) -> bool
 
+        def self.retry_after: (::Hash[String, String] headers) -> Float?
+
+        def self.redirect?: (
+          Integer status,
+          headers: ::Hash[String, String]
+        ) -> bool
+
         def self.follow_redirect: (
           Straddle::Internal::Transport::BaseClient::request_input request,
           status: Integer,
-          response_headers: ::Hash[String, String]
+          response_headers: ::Hash[String, String],
+          base_url: URI::Generic,
+          credential_headers: ::Array[String]
         ) -> Straddle::Internal::Transport::BaseClient::request_input
 
         def self.reap_connection!: (
@@ -86,6 +98,12 @@ module Straddle
         ) -> void
 
         private def auth_headers: -> ::Hash[String, String]
+
+        private def auth_headers_for: (
+          ::Array[::Array[String]]? _security
+        ) -> ::Hash[String, String]
+
+        private def auth_header_keys: -> ::Array[String]
 
         private def user_agent: -> String
 

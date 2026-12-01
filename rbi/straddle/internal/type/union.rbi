@@ -27,11 +27,7 @@ module Straddle
 
         # @api private
         sig do
-          returns(
-            T::Array[
-              [T.nilable(Symbol), T.anything, Straddle::Internal::AnyHash]
-            ]
-          )
+          returns(T::Array[[T.nilable(Symbol), T.anything, Straddle::Internal::AnyHash]])
         end
         protected def derefed_variants
         end
@@ -56,12 +52,7 @@ module Straddle
                 T.proc.returns(T.anything),
                 T.anything
               ),
-            spec:
-              T.any(
-                Straddle::Internal::AnyHash,
-                T.proc.returns(T.anything),
-                T.anything
-              )
+            spec: T.any(Straddle::Internal::AnyHash, T.proc.returns(T.anything), T.anything)
           ).void
         end
         private def variant(key, spec = nil)

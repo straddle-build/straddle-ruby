@@ -10,5 +10,7 @@ module Straddle
       # @!method initialize(request_options: {})
       #   @param request_options [Straddle::RequestOptions, Hash{Symbol=>Object}]
     end
+
+    WebhookParsedParams = WebhookUnwrapParams
   end
 end

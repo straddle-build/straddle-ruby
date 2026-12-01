@@ -16,6 +16,14 @@ module Straddle
     sig { returns(T.nilable(String)) }
     attr_reader :webhook_secret
 
+    # @api private
+    #
+    # The `webhook_secret` passed to the constructor, or `nil` when it was left to
+    # default to `ENV["STRADDLE_WEBHOOK_SECRET"]`. The webhook helpers read that
+    # variable again on every call, so only a value passed here outranks it.
+    sig { returns(T.nilable(String)) }
+    attr_reader :explicit_webhook_secret
+
     # Accounts represent businesses that use Straddle through a platform.
     sig { returns(Straddle::Resources::Accounts) }
     attr_reader :accounts
@@ -82,6 +90,11 @@ module Straddle
     # @api private
     sig { override.returns(T::Hash[String, String]) }
     private def auth_headers
+    end
+
+    # @api private
+    sig { override.returns(T::Array[String]) }
+    private def auth_header_keys
     end
 
     # Creates and returns a new client for interacting with the API.

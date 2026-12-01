@@ -220,7 +220,7 @@ module Straddle
           end
 
         # Daily charge amount limit in cents.
-        sig { returns(Float) }
+        sig { returns(Integer) }
         attr_accessor :daily_amount
 
         # Whether to enable or disable charges for the account.
@@ -228,11 +228,11 @@ module Straddle
         attr_accessor :enable
 
         # Maximum amount in cents for one charge.
-        sig { returns(Float) }
+        sig { returns(Integer) }
         attr_accessor :max_amount
 
         # Monthly charge amount limit in cents.
-        sig { returns(Float) }
+        sig { returns(Integer) }
         attr_accessor :monthly_amount
 
         # Maximum number of charges per calendar month.
@@ -242,10 +242,10 @@ module Straddle
         # Requested charge capability and limits.
         sig do
           params(
-            daily_amount: Float,
+            daily_amount: Integer,
             enable: T::Boolean,
-            max_amount: Float,
-            monthly_amount: Float,
+            max_amount: Integer,
+            monthly_amount: Integer,
             monthly_count: Integer
           ).returns(T.attached_class)
         end
@@ -266,10 +266,10 @@ module Straddle
         sig do
           override.returns(
             {
-              daily_amount: Float,
+              daily_amount: Integer,
               enable: T::Boolean,
-              max_amount: Float,
-              monthly_amount: Float,
+              max_amount: Integer,
+              monthly_amount: Integer,
               monthly_count: Integer
             }
           )
@@ -340,7 +340,7 @@ module Straddle
           end
 
         # Daily payout amount limit in cents.
-        sig { returns(Float) }
+        sig { returns(Integer) }
         attr_accessor :daily_amount
 
         # Whether to enable or disable payouts for the account.
@@ -348,11 +348,11 @@ module Straddle
         attr_accessor :enable
 
         # Maximum amount in cents for one payout.
-        sig { returns(Float) }
+        sig { returns(Integer) }
         attr_accessor :max_amount
 
         # Monthly payout amount limit in cents.
-        sig { returns(Float) }
+        sig { returns(Integer) }
         attr_accessor :monthly_amount
 
         # Maximum number of payouts per calendar month.
@@ -362,10 +362,10 @@ module Straddle
         # Requested payout capability and limits.
         sig do
           params(
-            daily_amount: Float,
+            daily_amount: Integer,
             enable: T::Boolean,
-            max_amount: Float,
-            monthly_amount: Float,
+            max_amount: Integer,
+            monthly_amount: Integer,
             monthly_count: Integer
           ).returns(T.attached_class)
         end
@@ -386,10 +386,10 @@ module Straddle
         sig do
           override.returns(
             {
-              daily_amount: Float,
+              daily_amount: Integer,
               enable: T::Boolean,
-              max_amount: Float,
-              monthly_amount: Float,
+              max_amount: Integer,
+              monthly_amount: Integer,
               monthly_count: Integer
             }
           )

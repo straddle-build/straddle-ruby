@@ -62,6 +62,8 @@ begin
   puts response.inspect
 rescue Straddle::Errors::APIError => error
   puts "#{error.status}: #{error.message}"
+  puts error.request_id if error.request_id
+  puts error.problem_details if error.problem_details
   raise
 end
 ```
@@ -72,5 +74,5 @@ end
 
 ## Reference files
 
-- [README.md](./README.md) — full feature tour: client options, request options, retries and timeouts.
+- [README.md](./README.md) — full feature tour: client options, request options, retries and timeouts, webhooks, file uploads, enums, undocumented requests.
 - [api.md](./api.md) — complete catalogue of every operation with request and response types.

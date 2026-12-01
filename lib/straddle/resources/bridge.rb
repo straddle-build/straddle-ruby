@@ -8,7 +8,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::BridgeCreateBankAccountPaykeyParams} for more details.
       #
-      # Creates a paykey from a routing number, account number, and account type.
+      # Creates a paykey directly from a customer's `routing_number`, `account_number`,
+      # and `account_type`. Returns the new paykey with its status and bank details.
       #
       # @overload create_bank_account_paykey(account_number:, account_type:, customer_id:, routing_number:, config: nil, external_id: nil, metadata: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -60,7 +61,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::BridgeCreatePlaidPaykeyParams} for more details.
       #
-      # Creates a paykey from a Plaid processor token.
+      # Creates a paykey from a customer's `plaid_token`. Returns the created paykey
+      # with its status, institution name, and bank details.
       #
       # @overload create_plaid_paykey(customer_id:, plaid_token:, config: nil, external_id: nil, metadata: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -108,7 +110,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::BridgeCreateQuilttPaykeyParams} for more details.
       #
-      # Creates a paykey from a Quiltt processor token.
+      # Creates a paykey from a customer's `quiltt_token`. Returns the created paykey
+      # with its unmasked `paykey` value, status, and bank details.
       #
       # @overload create_quiltt_paykey(customer_id:, quiltt_token:, config: nil, external_id: nil, metadata: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -156,7 +159,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::BridgeCreateTokenParams} for more details.
       #
-      # Creates a session token for the Bridge widget.
+      # Creates a `bridge_token` for a customer to initialize the Bridge widget. Use
+      # this token to connect bank accounts and create paykeys.
       #
       # @overload create_token(customer_id:, config: nil, external_id: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #

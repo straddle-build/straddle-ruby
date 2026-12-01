@@ -11,5 +11,9 @@ module Straddle
 
       def to_hash: -> { request_options: Straddle::RequestOptions }
     end
+
+    type webhook_parsed_params = webhook_unwrap_params
+
+    class WebhookParsedParams = Straddle::Models::WebhookUnwrapParams
   end
 end

@@ -23,6 +23,15 @@ module Straddle
     # @return [String, nil]
     attr_reader :webhook_secret
 
+    # @api private
+    #
+    # The `webhook_secret` passed to the constructor, or `nil` when it was left to
+    # default to `ENV["STRADDLE_WEBHOOK_SECRET"]`. The webhook helpers read that
+    # variable again on every call, so only a value passed here outranks it.
+    #
+    # @return [String, nil]
+    attr_reader :explicit_webhook_secret
+
     # Accounts represent businesses that use Straddle through a platform.
     # @return [Straddle::Resources::Accounts]
     attr_reader :accounts
@@ -93,6 +102,11 @@ module Straddle
       {"authorization" => "Bearer #{@bearer}"}
     end
 
+    # @api private
+    #
+    # @return [Array<String>]
+    private def auth_header_keys = ["authorization"]
+
     # Creates and returns a new client for interacting with the API.
     #
     # @param bearer [String, nil] Send the API key as a bearer token in the `Authorization` header. Defaults to
@@ -113,7 +127,7 @@ module Straddle
     # @param max_retry_delay [Float]
     def initialize(
       bearer: ENV["BEARER"],
-      webhook_secret: ENV["STRADDLE_WEBHOOK_SECRET"],
+      webhook_secret: (webhook_secret_from_env = ENV["STRADDLE_WEBHOOK_SECRET"]),
       base_url: ENV["STRADDLE_BASE_URL"],
       max_retries: self.class::DEFAULT_MAX_RETRIES,
       timeout: self.class::DEFAULT_TIMEOUT_IN_SECONDS,
@@ -122,23 +136,26 @@ module Straddle
     )
       base_url ||= "https://sandbox.straddle.com"
 
-      raise ArgumentError.new("bearer is required, and can be set via environ: \"BEARER\"") if bearer.nil?
+      if bearer.nil?
+        raise ArgumentError.new("bearer is required, and can be set via environ: \"BEARER\"")
+      end
 
       headers = {}
       custom_headers_env = ENV["STRADDLE_CUSTOM_HEADERS"]
       unless custom_headers_env.nil?
         parsed = {}
-        custom_headers_env
-          .split("\n")
-          .each do |line|
-            colon = line.index(":")
-            parsed[line[0...colon].strip] = line[(colon + 1)..].strip unless colon.nil?
+        custom_headers_env.split("\n").each do |line|
+          colon = line.index(":")
+          unless colon.nil?
+            parsed[line[0...colon].strip] = line[(colon + 1)..].strip
           end
+        end
         headers = parsed.merge(headers)
       end
 
       @bearer = bearer.to_s
       @webhook_secret = webhook_secret&.to_s
+      @explicit_webhook_secret = webhook_secret_from_env.nil? ? @webhook_secret : nil
 
       super(
         base_url: base_url,

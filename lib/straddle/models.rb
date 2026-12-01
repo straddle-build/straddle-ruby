@@ -5,42 +5,39 @@ module Straddle
     cls.define_sorbet_constant!(:OrHash) { T.type_alias { T.any(cls, Straddle::Internal::AnyHash) } }
   end
 
-  Straddle::Internal::Util
-    .walk_namespaces(Straddle::Models)
-    .each do |mod|
-      case mod
-      in Straddle::Internal::Type::Enum | Straddle::Internal::Type::Union
-        mod.constants.each do |name|
-          case mod.const_get(name)
-          in true | false
-            mod.define_sorbet_constant!(:TaggedBoolean) { T.type_alias { T::Boolean } }
-            mod.define_sorbet_constant!(:OrBoolean) { T.type_alias { T::Boolean } }
-          in Integer
-            mod.define_sorbet_constant!(:TaggedInteger) { T.type_alias { Integer } }
-            mod.define_sorbet_constant!(:OrInteger) { T.type_alias { Integer } }
-          in Float
-            mod.define_sorbet_constant!(:TaggedFloat) { T.type_alias { Float } }
-            mod.define_sorbet_constant!(:OrFloat) { T.type_alias { Float } }
-          in Symbol
-            mod.define_sorbet_constant!(:TaggedSymbol) { T.type_alias { Symbol } }
-            mod.define_sorbet_constant!(:OrSymbol) { T.type_alias { T.any(Symbol, String) } }
-          else
-          end
+  Straddle::Internal::Util.walk_namespaces(Straddle::Models).each do |mod|
+    case mod
+    in Straddle::Internal::Type::Enum | Straddle::Internal::Type::Union
+      mod.constants.each do |name|
+        case mod.const_get(name)
+        in true | false
+          mod.define_sorbet_constant!(:TaggedBoolean) { T.type_alias { T::Boolean } }
+          mod.define_sorbet_constant!(:OrBoolean) { T.type_alias { T::Boolean } }
+        in Integer
+          mod.define_sorbet_constant!(:TaggedInteger) { T.type_alias { Integer } }
+          mod.define_sorbet_constant!(:OrInteger) { T.type_alias { Integer } }
+        in Float
+          mod.define_sorbet_constant!(:TaggedFloat) { T.type_alias { Float } }
+          mod.define_sorbet_constant!(:OrFloat) { T.type_alias { Float } }
+        in Symbol
+          mod.define_sorbet_constant!(:TaggedSymbol) { T.type_alias { Symbol } }
+          mod.define_sorbet_constant!(:OrSymbol) { T.type_alias { T.any(Symbol, String) } }
+        else
         end
-      else
       end
+    else
     end
+  end
 
-  Straddle::Internal::Util
-    .walk_namespaces(Straddle::Models)
-    .lazy
-    .grep(Straddle::Internal::Type::Union)
-    .each do |mod|
-      const = :Variants
-      next if mod.sorbet_constant_defined?(const)
+  Straddle::Internal::Util.walk_namespaces(Straddle::Models)
+                          .lazy
+                          .grep(Straddle::Internal::Type::Union)
+                          .each do |mod|
+    const = :Variants
+    next if mod.sorbet_constant_defined?(const)
 
-      mod.define_sorbet_constant!(const) { T.type_alias { mod.to_sorbet_type } }
-    end
+    mod.define_sorbet_constant!(const) { T.type_alias { mod.to_sorbet_type } }
+  end
 
   Account = Straddle::Models::Account
 
@@ -481,6 +478,8 @@ module Straddle
   UserCreatedV1WebhookEvent = Straddle::Models::UserCreatedV1WebhookEvent
 
   UserEventV1WebhookEvent = Straddle::Models::UserEventV1WebhookEvent
+
+  WebhookParsedParams = Straddle::Models::WebhookParsedParams
 
   WebhookUnwrapParams = Straddle::Models::WebhookUnwrapParams
 end

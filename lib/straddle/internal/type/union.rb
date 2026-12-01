@@ -74,7 +74,10 @@ module Straddle
           in [_, Straddle::Internal::Type::BaseModel]
             value.class
           in [Symbol, Hash]
-            key = value.fetch(@discriminator) { value.fetch(@discriminator.to_s, Straddle::Internal::OMIT) }
+            key =
+              value.fetch(@discriminator) do
+                value.fetch(@discriminator.to_s, Straddle::Internal::OMIT)
+              end
 
             return nil if key == Straddle::Internal::OMIT
 
@@ -104,7 +107,8 @@ module Straddle
         #
         # @return [Boolean]
         def ==(other)
-          Straddle::Internal::Type::Union === other && other.derefed_variants == derefed_variants
+          Straddle::Internal::Type::Union === other &&
+            other.derefed_variants == derefed_variants
         end
 
         # @api public
@@ -135,11 +139,12 @@ module Straddle
         #
         # @return [Object]
         def coerce(value, state:)
+          # Even discriminator-selected variants return through ensure below.
+          strictness = state.fetch(:strictness)
           if (target = resolve_variant(value))
             return Straddle::Internal::Type::Converter.coerce(target, value, state: state)
           end
 
-          strictness = state.fetch(:strictness)
           exactness = state.fetch(:exactness)
 
           alternatives = []
@@ -148,7 +153,8 @@ module Straddle
             exact = state[:exactness] = {yes: 0, no: 0, maybe: 0}
             state[:branched] += 1
 
-            coerced = Straddle::Internal::Type::Converter.coerce(target, value, state: state)
+            coerced =
+              Straddle::Internal::Type::Converter.coerce(target, value, state: state)
             yes, no, maybe = exact.values
             if (no + maybe).zero? || (!strictness && yes.positive?)
               exact.each { exactness[_1] += _2 }
@@ -188,7 +194,9 @@ module Straddle
 
           known_variants.each do
             target = _2.call
-            return Straddle::Internal::Type::Converter.dump(target, value, state: state) if target === value
+            if target === value
+              return Straddle::Internal::Type::Converter.dump(target, value, state: state)
+            end
           end
 
           super
@@ -198,7 +206,10 @@ module Straddle
         #
         # @return [Object]
         def to_sorbet_type
-          types = variants.map { Straddle::Internal::Util::SorbetRuntimeSupport.to_sorbet_type(_1) }.uniq
+          types =
+            variants
+            .map { Straddle::Internal::Util::SorbetRuntimeSupport.to_sorbet_type(_1) }
+            .uniq
           case types
           in []
             T.noreturn
@@ -220,7 +231,10 @@ module Straddle
         def inspect(depth: 0)
           return is_a?(Module) ? super() : self.class.name if depth.positive?
 
-          members = variants.map { Straddle::Internal::Type::Converter.inspect(_1, depth: depth.succ) }
+          members =
+            variants.map do
+              Straddle::Internal::Type::Converter.inspect(_1, depth: depth.succ)
+            end
           prefix = is_a?(Module) ? name : self.class.name
 
           "#{prefix}[#{members.join(" | ")}]"

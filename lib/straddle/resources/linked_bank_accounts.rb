@@ -164,11 +164,10 @@ module Straddle
           method: :get,
           path: "v1/linked_bank_accounts",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id"
+          ),
           model: Straddle::LinkedBankAccountList,
           options: options
         )
@@ -197,12 +196,11 @@ module Straddle
         @client.request(
           method: :patch,
           path: ["v1/linked_bank_accounts/%1$s/cancel", linked_bank_account_id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              idempotency_key: "idempotency-key",
-              request_id: "request-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            idempotency_key: "idempotency-key",
+            request_id: "request-id"
+          ),
           model: Straddle::LinkedBankAccountResponse,
           options: options
         )

@@ -33,12 +33,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/paykeys/%1$s", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::PaykeyResponse,
           options: options
         )
@@ -105,12 +104,11 @@ module Straddle
           method: :get,
           path: "v1/paykeys",
           query: query,
-          headers:
-            parsed.except(*query_params).transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.except(*query_params).transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::PaykeySummaryList,
           options: options
         )
@@ -119,7 +117,8 @@ module Straddle
       # Some parameter documentations has been truncated, see
       # {Straddle::Models::PaykeyCancelParams} for more details.
       #
-      # Cancels a paykey so it cannot be used for new payments.
+      # Cancels a paykey by `id` so it cannot be used for new payments. Accepts an
+      # optional cancellation `reason` and returns the updated paykey.
       #
       # @overload cancel(id, reason: nil, correlation_id: nil, idempotency_key: nil, request_id: nil, straddle_account_id: nil, request_options: {})
       #
@@ -182,12 +181,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/paykeys/%1$s/unmasked", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::UnmaskedPaykeyResponse,
           options: options
         )
@@ -218,13 +216,12 @@ module Straddle
         @client.request(
           method: :put,
           path: ["v1/paykeys/%1$s/refresh_balance", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              idempotency_key: "idempotency-key",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            idempotency_key: "idempotency-key",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::PaykeyResponse,
           options: options
         )
@@ -255,13 +252,12 @@ module Straddle
         @client.request(
           method: :put,
           path: ["v1/paykeys/%1$s/refresh_review", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              idempotency_key: "idempotency-key",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            idempotency_key: "idempotency-key",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::PaykeyResponse,
           options: options
         )
@@ -290,12 +286,11 @@ module Straddle
         @client.request(
           method: :get,
           path: ["v1/paykeys/%1$s/reveal", id],
-          headers:
-            parsed.transform_keys(
-              correlation_id: "correlation-id",
-              request_id: "request-id",
-              straddle_account_id: "straddle-account-id"
-            ),
+          headers: parsed.transform_keys(
+            correlation_id: "correlation-id",
+            request_id: "request-id",
+            straddle_account_id: "straddle-account-id"
+          ),
           model: Straddle::RevealedPaykeyResponse,
           options: options
         )

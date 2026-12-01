@@ -16,9 +16,7 @@ module Straddle
         module Converter
           # @api private
           sig do
-            params(params: T.anything).returns(
-              [T.anything, Straddle::Internal::AnyHash]
-            )
+            params(params: T.anything).returns([T.anything, Straddle::Internal::AnyHash])
           end
           def dump_request(params)
           end
