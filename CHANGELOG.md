@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.1](https://github.com/straddle-build/straddle-ruby/compare/v1.1.0...v1.1.1) (2026-12-01)
+
+
+### Chores
+
+* **api:** update generated SDK content ([912cd42](https://github.com/straddle-build/straddle-ruby/commit/912cd42db2ec66ca60da17e1cec592d6034bffda))
+
+
+### Documentation
+
+* hand README.md ownership to Scalar readme.sections config ([f3a82d6](https://github.com/straddle-build/straddle-ruby/commit/f3a82d6d0f4b415882ec63a1dfe7c87e5f180732))
+
 ## [1.1.0](https://github.com/straddle-build/straddle-ruby/compare/v1.0.4...v1.1.0) (2026-12-01)
 
 

@@ -1,143 +1,230 @@
 # Straddle Ruby SDK
 
-Use Straddle's Pay by Bank and Embed APIs from Ruby. The SDK provides typed models, authentication, retries, and request configuration.
+This library provides convenient access to the Straddle API from Ruby.
 
-## Install
+The REST API documentation can be found on [docs.straddle.com](https://docs.straddle.com). The full API of this library can be found in [api.md](./api.md).
 
-Use Ruby 3.2 or later. Add the gem to your application's `Gemfile`:
+<br />
+
+## Contents
+
+- [Installation](#installation)
+- [Usage](#usage)
+- [API Reference](./api.md)
+- [Environments and account scoping](#environments-and-account-scoping)
+- [Authentication](#authentication)
+- [File uploads](#file-uploads)
+- [Enums](#enums)
+- [Errors](#errors)
+- [Client Options](#client-options)
+- [Request Options](#request-options)
+- [Retries and Timeouts](#retries-and-timeouts)
+- [Webhooks](#webhooks)
+- [Undocumented requests](#undocumented-requests)
+- [Helpers](#helpers)
+- [Requirements](#requirements)
+- [Straddle documentation and support](#straddle-documentation-and-support)
+
+<br />
+
+## Installation
+
+Add the gem to your application's `Gemfile`:
 
 ```ruby
-gem "straddle", "~> 1.1.0" # x-release-please-version
+gem "straddle", "~> 1.1.1" # x-release-please-version
 ```
 
-Install your bundle:
-
-```sh
-bundle install
-```
-
-For a standalone script, install the gem directly:
+Or install it directly:
 
 ```sh
 gem install straddle
 ```
 
-The RubyGems package is [`straddle`](https://rubygems.org/gems/straddle). Its source lives in `straddle-build/straddle-ruby`.
+<br />
 
-## Make your first request
-
-Create a sandbox API key in the [Straddle Dashboard](https://dashboard.straddle.com), then set it in your environment. See [API authentication](https://docs.straddle.com/api-reference/authentication) for the setup steps.
-
-```sh
-export STRADDLE_API_KEY="YOUR_SANDBOX_API_KEY"
-```
-
-Save the following example as `quickstart.rb`. It requests the first page of customers from the sandbox:
+## Usage
 
 ```ruby
 require "straddle"
 
 client = Straddle::Client.new(
-  bearer: ENV.fetch("STRADDLE_API_KEY"),
-  base_url: "https://sandbox.straddle.com"
+  bearer: ENV["BEARER"], # defaults to the BEARER env var
 )
 
-page = client.customers.list(page_number: 1, page_size: 10)
-puts "Customers on this page: #{page.data.length}"
+page = client.customers.list({ page_number: 1, page_size: 10 })
+
+puts page.inspect
 ```
 
-For a SaaS platform key, add `straddle_account_id: "YOUR_EMBEDDED_ACCOUNT_ID"` to the `list` arguments before running the example. This selects the embedded account whose customers you want to read. Direct accounts and marketplaces list customers without that header. See [platform account scoping](https://docs.straddle.com/guides/embed/api-headers).
+The examples in the following sections assume a `client` configured as shown above.
 
-Run the example from your application:
+See the [API reference](./api.md) for every available operation.
 
-```sh
-bundle exec ruby quickstart.rb
-```
+<br />
 
-If you installed the gem directly, use `ruby quickstart.rb`.
+## Environments and account scoping
 
-A successful request prints the number of customers on the page. `Customers on this page: 0` is valid for an empty account. Customer records are in `page.data`; pagination and request metadata are in `page.meta`.
+Create an API key in the [Straddle Dashboard](https://dashboard.straddle.com) and match it to the selected environment. Sandbox uses `https://sandbox.straddle.com` (the default) and Production uses `https://production.straddle.com`. You can also override the base URL with `STRADDLE_BASE_URL`. See [environments](https://docs.straddle.com/api-reference/environments) and [API authentication](https://docs.straddle.com/api-reference/authentication).
 
-The remaining examples use this `client`.
+For SaaS platform keys, pass the `Straddle-Account-Id` parameter to select the embedded account you are acting on. Direct accounts and marketplaces omit `Straddle-Account-Id` on customer, paykey, and Bridge calls and supply it only on seller-scoped operations such as charges and payouts. See [platform account scoping](https://docs.straddle.com/guides/embed/api-headers).
 
-## Configure authentication and environments
+For write operations, pass an `Idempotency-Key` (10 to 40 printable ASCII characters) and reuse the same key when retrying a request. Never reuse an idempotency key after a `400` response. See [idempotency](https://docs.straddle.com/api-reference/idempotency).
 
-The example passes `STRADDLE_API_KEY` explicitly as `bearer`. If you omit `bearer`, the client reads `BEARER`.
+<br />
 
-Set `base_url` explicitly to select an environment. If you omit it, the client reads `STRADDLE_BASE_URL`, then defaults to `https://sandbox.straddle.com`. Production uses `https://production.straddle.com` and a production API key. See [environments](https://docs.straddle.com/api-reference/environments).
+## Authentication
 
-## Read additional pages
+Pass credentials to the generated client constructor. Environment variables are read automatically when supported by the target runtime.
 
-List methods return one response page. Choose the next `page_number` using `page.meta.total_pages`, and keep your filters and account scope the same between requests:
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `bearer` | `String \| nil` | - | Send the API key as a bearer token in the `Authorization` header. Defaults to BEARER. |
+
+Declared schemes:
+
+- `Bearer` bearer token
+
+<br />
+
+## File uploads
+
+A file parameter takes a `Pathname`, an open `IO` such as `File.open(path, "rb")`, a `StringIO`, or a `String` holding the contents. A `Pathname` or an opened file sends its base name as the part's file name. To set the file name or content type yourself, wrap the contents in `Straddle::FilePart.new(contents, filename: "name.txt", content_type: "text/plain")`.
 
 ```ruby
-next_page = client.customers.list(page_number: 2, page_size: 10)
+response = client.charges.upload_authorization_proof("7c9e6679-7425-40de-944b-e07fc1f90ae7", { file: "file" })
+
+puts response.inspect
 ```
 
-Models expose response fields as attributes. Methods accept a plain hash or the corresponding parameter model. The gem also includes Sorbet `.rbi` and Steep `.rbs` signatures. See the [method reference](./api.md) for filters and response types.
+<br />
 
-## Handle errors
+## Enums
 
-Catch `Straddle::Errors::APIError` to inspect the status, headers, and body of a failed request. Connection errors also inherit from this class and have no HTTP status.
+Each enum is a module whose constants name its values, and whose `values` lists them. A string value reads back as a `Symbol`; integer, float and boolean values read back as themselves. For example, `Straddle::Models::Account::Type::BUSINESS` is `:business`, and `Straddle::Models::Account::Type.values` lists every value. Pass either the constant or the bare value. A value the module does not list is passed through as given rather than rejected, so a value the API adds later still reads back.
+
+<br />
+
+## Errors
+
+Non-success responses throw generated API errors. Error objects expose status, headers, response body, and request metadata where the target runtime supports it.
 
 ```ruby
 begin
-  page = client.customers.list(page_size: 10)
+  page = client.customers.list({ page_number: 1, page_size: 10 })
+
+  puts page.inspect
 rescue Straddle::Errors::APIError => error
-  warn "#{error.status}: #{error.message}"
+  puts "#{error.status}: #{error.message}"
+  puts error.request_id if error.request_id
+  puts error.problem_details if error.problem_details
   raise
 end
 ```
 
-For a `401`, check that the key matches the selected environment. For a `403`, check the key's permissions and account scope. See [API errors](https://docs.straddle.com/api-reference/errors) for response details.
+Documented error statuses: `400`, `401`, `403`, `404`, `422`, `500`.
 
-## Set retries and timeouts
+<br />
 
-The client retries connection errors, `408`, `409`, `429`, and `5xx` responses twice by default. It uses exponential backoff and honors supported `Retry-After` values. The default timeout is 60 seconds; retries can extend the total request duration.
+## Client Options
 
-Set `max_retries` and `timeout` in the constructor, or pass `request_options` for an individual request:
+Configure the generated client by setting any of these options when you create it.
 
 ```ruby
-page = client.customers.list(
-  page_size: 10,
-  request_options: {max_retries: 0, timeout: 30.0}
+require "straddle"
+
+client = Straddle::Client.new(
+  timeout: 60.0,
+  max_retries: 2,
 )
 ```
 
-For write operations that accept an idempotency key, pass the operation's `idempotency_key` argument. Reuse that value when retrying the same operation. See [idempotency](https://docs.straddle.com/api-reference/idempotency).
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `bearer` | `String \| nil` | `ENV["BEARER"]` | Send the API key as a bearer token in the `Authorization` header. |
+| `webhook_secret` | `String \| nil` | `ENV["STRADDLE_WEBHOOK_SECRET"]` | Secret used to verify incoming webhook signatures. |
+| `base_url` | `String \| nil` | `ENV["STRADDLE_BASE_URL"]` | Override the default API base URL. |
+| `max_retries` | `Integer` | `2` | Max number of retries to attempt after a failed retryable request. |
+| `timeout` | `Float` | `60.0` | Seconds to wait for a response before timing out. |
+| `initial_retry_delay` | `Float` | `0.5` | Base delay, in seconds, for retry backoff: the wait grows with the square of the retry count, so the first retry is sent right away. |
+| `max_retry_delay` | `Float` | `8.0` | Upper bound, in seconds, on the delay between retries. |
 
-## Client and request options
+<br />
 
-Set these options in the client constructor.
+## Request Options
 
-| Option | Purpose | Default |
-| --- | --- | --- |
-| `bearer` | API key | `BEARER` |
-| `base_url` | API base URL | `STRADDLE_BASE_URL`, then sandbox |
-| `webhook_secret` | Secret for webhook signature verification | `STRADDLE_WEBHOOK_SECRET` |
-| `max_retries` | Retry count | `2` |
-| `timeout` | Timeout in seconds | `60.0` |
-| `initial_retry_delay` | Initial retry delay in seconds | `0.5` |
-| `max_retry_delay` | Maximum backoff delay in seconds | `8.0` |
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `idempotency_key` | `String` | - | Idempotency key for one request. This SDK configures no idempotency header, so it is not sent. |
+| `extra_query` | `Hash` | - | Additional query parameters for one request. |
+| `extra_headers` | `Hash` | - | Additional headers for one request. |
+| `extra_body` | `Hash` | - | Additional body fields for one request. |
+| `max_retries` | `Integer` | - | Override retry count for one request. |
+| `timeout` | `Float` | - | Override timeout for one request. |
 
-Pass these values inside a method's `request_options` hash.
+<br />
 
-| Option | Purpose |
-| --- | --- |
-| `extra_query` | Add query parameters |
-| `extra_headers` | Add headers |
-| `extra_body` | Add body fields |
-| `max_retries` | Override the retry count |
-| `timeout` | Override the timeout in seconds |
+## Retries and Timeouts
 
-## Reference and support
+Generated clients support request timeouts and retry temporary failures such as network errors, 408, 409, 429, and 5xx responses. Retry delays honor `Retry-After` headers when present. Tune the retry and timeout client options shown above, or override them per request.
 
-Use the following resources as you build your integration:
+<br />
 
-- [SDK method reference](./api.md) and [operation signatures](./reference.md).
-- [Straddle guides](https://docs.straddle.com): payment flows, sandbox testing, and API concepts.
-- [GitHub issues](https://github.com/straddle-build/straddle-ruby/issues): SDK bugs and feature requests.
-- [Local development](./CONTRIBUTING.md) and [versioning](./VERSIONING.md): submit customizations against `scalar-next` so Scalar carries them through regeneration.
-- [Security policy](./SECURITY.md) and [Apache 2.0 license](./LICENSE).
+## Webhooks
 
-Straddle generates this SDK with Scalar and maintains repository customizations through the workflow in `VERSIONING.md`.
+The webhook helper verifies the signature of each delivery your server receives, then decodes its body into a typed event. Pass it the request body exactly as it arrived, before any JSON parsing, together with the request headers: the signature covers the raw body, so one that was parsed and re-serialized fails verification. A delivery whose signature does not verify is rejected before it is decoded.
+
+```ruby
+# `payload` is the raw request body; `headers` holds the request headers.
+event = client.webhooks.unwrap(payload, headers: headers)
+```
+
+The signing secret comes from the client's `webhook_secret` option, which defaults to the `STRADDLE_WEBHOOK_SECRET` environment variable. Pass `key:` to use a different secret for one call.
+
+The same resource also has:
+
+- `client.webhooks.verify_signature(payload: payload, headers: headers)` checks a delivery's signature, and fails when it does not verify.
+- `client.webhooks.parse_unsafe(payload)` decodes a body into a typed event without checking its signature. Use it only for a body verified elsewhere, or in tests.
+
+<br />
+
+## Undocumented requests
+
+Every generated method takes `request_options:` with `extra_query`, `extra_headers` and `extra_body`, which add query parameters, headers and body properties the document does not describe. For an endpoint the SDK has no method for, call `client.request` with the HTTP method and a path relative to the base URL, written without a leading `/`, which would resolve it from the host root instead:
+
+```ruby
+result = client.request(
+  method: :post,
+  path: "undocumented/endpoint",
+  query: {"dry_run" => "true"},
+  body: {name: "value"}
+)
+
+puts result.inspect
+```
+
+The request goes through the client’s authentication, retries and timeouts like any generated method, and the decoded JSON body comes back as plain hashes and arrays. The `rbi/` and `sig/` signatures do not describe this call, so in a file Sorbet or Steep checks, call it through `T.unsafe(client)` or an untyped binding.
+
+<br />
+
+## Helpers
+
+- Every model is a `BaseModel`: pass a plain hash or a model instance, and read decoded values back as attributes.
+- The gem ships `rbi/` and `sig/` trees, so Sorbet and Steep type-check calls into the SDK.
+
+<br />
+
+## Requirements
+
+- Ruby >= 3.2
+
+<br />
+
+## Straddle documentation and support
+
+- [API method reference](./api.md) for every generated method, parameter, and type.
+- [Straddle guides](https://docs.straddle.com) for payment flows, sandbox testing, and API concepts.
+- [API errors](https://docs.straddle.com/api-reference/errors) for status codes and recovery guidance.
+- [Straddle Dashboard](https://dashboard.straddle.com) for API keys, webhooks, and sandbox testing.
+
+Powered by Scalar.

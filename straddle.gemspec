@@ -8,9 +8,10 @@ Gem::Specification.new do |spec|
   spec.summary = "Ruby library to access the Straddle API"
   spec.authors = ["Straddle API"]
   spec.license = "Apache-2.0"
-  spec.homepage = "https://github.com/straddle-build/straddle-ruby"
+  spec.homepage = "https://straddle.com"
   spec.metadata = {
-    "homepage_uri" => "https://github.com/straddle-build/straddle-ruby",
+    "homepage_uri" => "https://straddle.com",
+    "documentation_uri" => "https://docs.straddle.com",
     "source_code_uri" => "https://github.com/straddle-build/straddle-ruby",
     "bug_tracker_uri" => "https://github.com/straddle-build/straddle-ruby/issues",
     "changelog_uri" => "https://github.com/straddle-build/straddle-ruby/blob/main/CHANGELOG.md",
